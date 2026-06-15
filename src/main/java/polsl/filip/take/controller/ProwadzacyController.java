@@ -2,69 +2,58 @@ package polsl.filip.take.controller;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import polsl.filip.take.model.Prowadzacy;
-import polsl.filip.take.model.Studenci;
 import polsl.filip.take.service.ProwadzacyService;
-import polsl.filip.take.service.StudenciService;
 
 @RestController
-@RequestMapping("/api/prowadzacy") // Wszystkie endpointy w tej klasie będą zaczynać się od /api/studenci
+@RequestMapping("/api/prowadzacy")
 public class ProwadzacyController {
 
-    private final ProwadzacyService prowadzacyService;
+    private final ProwadzacyService service;
 
-    @Autowired
-    public ProwadzacyController(ProwadzacyService prowadzacyService) {
-        this.prowadzacyService = prowadzacyService;
+    public ProwadzacyController(ProwadzacyService service) {
+        this.service = service;
     }
 
-    // GET /api/prowadzacy - pobierz wszystkich prowadzacych
+    // READ ALL
     @GetMapping
-    public List<Prowadzacy> getAllProwadzacy() {
-        return prowadzacyService.getAllProwadzacy();
+    public List<Prowadzacy> getAll() {
+        return service.getAll();
     }
 
-    // GET /api/prowadzacy/{id} - pobierz dane kontaktowe prowadzacego
+    // READ BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<Prowadzacy> getProwadzacyById(@PathVariable Long id) {
-        return prowadzacyService.getProwadzacyById(id)
+    public ResponseEntity<Prowadzacy> getById(@PathVariable Long id) {
+        return service.getById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-    
-    
-    // POST /api/prowadzacy - stwórz nowego prowadzacego
+
+    // CREATE
     @PostMapping
-    public Prowadzacy createProwadzacy(@RequestBody Prowadzacy prowadzacy) {
-        return prowadzacyService.createProwadzacy(prowadzacy);
+    public Prowadzacy create(@RequestBody Prowadzacy p) {
+        return service.create(p);
     }
-//    
-//    // PUT /api/studenci/{id} - zaktualizuj studenta o konkretnym ID
-//    @PutMapping("/{id}")
-//    public ResponseEntity<Studenci> updateStudent(@PathVariable Long id, @RequestBody Studenci studentDetails) {
-//        try {
-//            Studenci updatedStudent = studenciService.updateStudent(id, studentDetails);
-//            return ResponseEntity.ok(updatedStudent);
-//        } catch (RuntimeException e) {
-//            return ResponseEntity.notFound().build();
-//        }
-//    }
-//
-//    // DELETE /api/studenci/{id} - usuń studenta
-//    @DeleteMapping("/{id}")
-//    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
-//        studenciService.deleteStudent(id);
-//        return ResponseEntity.noContent().build();
-//    }
+
+    // UPDATE
+    @PutMapping("/{id}")
+    public ResponseEntity<Prowadzacy> update(
+            @PathVariable Long id,
+            @RequestBody Prowadzacy p) {
+        try {
+            return ResponseEntity.ok(service.update(id, p));
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // DELETE
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }

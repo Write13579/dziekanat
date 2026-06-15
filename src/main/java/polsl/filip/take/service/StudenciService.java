@@ -91,4 +91,16 @@ public class StudenciService {
     public void deleteStudent(Long id) {
         studenciRepository.deleteById(id);
     }
+    
+    // Prowadzący widzi studentów swojej grupy
+    public List<Studenci> getStudentsByProwadzacy(Long prowadzacyId) {
+
+        return studenciRepository.findAll()
+                .stream()
+                .filter(s ->
+                        s.getKierunek() != null &&
+                        s.getKierunek().getId().equals(prowadzacyId)
+                )
+                .toList();
+    }
 }

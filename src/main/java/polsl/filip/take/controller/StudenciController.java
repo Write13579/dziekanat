@@ -4,20 +4,13 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import polsl.filip.take.model.Studenci;
 import polsl.filip.take.service.StudenciService;
 
 @RestController
-@RequestMapping("/api/studenci") // Wszystkie endpointy w tej klasie będą zaczynać się od /api/studenci
+@RequestMapping("/api/studenci")
 public class StudenciController {
 
     private final StudenciService studenciService;
@@ -27,41 +20,62 @@ public class StudenciController {
         this.studenciService = studenciService;
     }
 
-    // GET /api/studenci - pobierz wszystkich studentów
+    // =========================
+    // READ - wszyscy studenci (dziekanat)
+    // =========================
     @GetMapping
     public List<Studenci> getAllStudenci() {
         return studenciService.getAllStudenci();
     }
 
-    // GET /api/studenci/{id} - pobierz studenta o konkretnym ID
+    // =========================
+    // READ - student po ID (konto / podgląd własny)
+    // =========================
     @GetMapping("/{id}")
     public ResponseEntity<Studenci> getStudentById(@PathVariable Long id) {
         return studenciService.getStudentById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-    
-    // GET /api/studenci/grupa/{id?}
-    // XXX
-    
-    // POST /api/studenci - stwórz nowego studenta
+
+    // =========================
+    // READ - prowadzący widzi studentów swojej grupy
+    // =========================
+    @GetMapping("/grupa/{prowadzacyId}")
+    public List<Studenci> getStudentsByProwadzacy(@PathVariable Long prowadzacyId) {
+        return studenciService.getStudentsByProwadzacy(prowadzacyId);
+    }
+
+    // =========================
+    // CREATE - dodanie studenta
+    // =========================
     @PostMapping
     public Studenci createStudent(@RequestBody Studenci student) {
         return studenciService.createStudent(student);
     }
-    
-    // PUT /api/studenci/{id} - zaktualizuj studenta o konkretnym ID
+
+    // =========================
+    // UPDATE - zmiana danych (adres, telefon itd.)
+    // =========================
     @PutMapping("/{id}")
-    public ResponseEntity<Studenci> updateStudent(@PathVariable Long id, @RequestBody Studenci studentDetails) {
+    public ResponseEntity<Studenci> updateStudent(
+            @PathVariable Long id,
+            @RequestBody Studenci studentDetails) {
+
         try {
-            Studenci updatedStudent = studenciService.updateStudent(id, studentDetails);
+            Studenci updatedStudent =
+                    studenciService.updateStudent(id, studentDetails);
+
             return ResponseEntity.ok(updatedStudent);
+
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }
     }
 
-    // DELETE /api/studenci/{id} - usuń studenta
+    // =========================
+    // DELETE - usunięcie studenta
+    // =========================
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
         studenciService.deleteStudent(id);
