@@ -6,7 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import polsl.filip.take.model.Przedmioty;
 import polsl.filip.take.model.Studenci;
+import polsl.filip.take.service.OcenyService;
+import polsl.filip.take.service.PrzedmiotyService;
 import polsl.filip.take.service.StudenciService;
 
 @RestController
@@ -14,14 +17,22 @@ import polsl.filip.take.service.StudenciService;
 public class StudenciController {
 
     private final StudenciService studenciService;
+    private final OcenyService ocenyService;
+    private final PrzedmiotyService przedmiotyService;
 
     @Autowired
-    public StudenciController(StudenciService studenciService) {
+    public StudenciController(
+            StudenciService studenciService,
+            OcenyService ocenyService,
+            PrzedmiotyService przedmiotyService) {
+
         this.studenciService = studenciService;
+        this.ocenyService = ocenyService;
+        this.przedmiotyService = przedmiotyService;
     }
 
     // =========================
-    // READ - wszyscy studenci (dziekanat)
+    // READ - wszyscy studenci
     // =========================
     @GetMapping
     public List<Studenci> getAllStudenci() {
@@ -29,7 +40,7 @@ public class StudenciController {
     }
 
     // =========================
-    // READ - student po ID (konto / podgląd własny)
+    // READ - student po ID
     // =========================
     @GetMapping("/{id}")
     public ResponseEntity<Studenci> getStudentById(@PathVariable Long id) {
@@ -39,7 +50,7 @@ public class StudenciController {
     }
 
     // =========================
-    // READ - prowadzący widzi studentów swojej grupy
+    // READ - studenci prowadzącego
     // =========================
     @GetMapping("/grupa/{prowadzacyId}")
     public List<Studenci> getStudentsByProwadzacy(@PathVariable Long prowadzacyId) {
@@ -47,7 +58,7 @@ public class StudenciController {
     }
 
     // =========================
-    // CREATE - dodanie studenta
+    // CREATE
     // =========================
     @PostMapping
     public Studenci createStudent(@RequestBody Studenci student) {
@@ -55,7 +66,7 @@ public class StudenciController {
     }
 
     // =========================
-    // UPDATE - zmiana danych (adres, telefon itd.)
+    // UPDATE
     // =========================
     @PutMapping("/{id}")
     public ResponseEntity<Studenci> updateStudent(
@@ -63,22 +74,47 @@ public class StudenciController {
             @RequestBody Studenci studentDetails) {
 
         try {
-            Studenci updatedStudent =
-                    studenciService.updateStudent(id, studentDetails);
-
-            return ResponseEntity.ok(updatedStudent);
-
+            return ResponseEntity.ok(
+                    studenciService.updateStudent(id, studentDetails)
+            );
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }
     }
 
     // =========================
-    // DELETE - usunięcie studenta
+    // DELETE
     // =========================
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
         studenciService.deleteStudent(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // =========================
+    // WARUNEK
+    // =========================
+    @GetMapping("/warunek")
+    public List<Studenci> getWarunkowi() {
+        return studenciService.getWarunkowi();
+    }
+
+    // =========================
+    // ŚREDNIA
+    // =========================
+    @GetMapping("/{id}/srednia")
+    public double getSrednia(@PathVariable Long id) {
+        return ocenyService.getSrednia(id);
+    }
+
+    // =========================
+    // PRZEDMIOTY
+    // =========================
+    @GetMapping("/przedmioty/{semestr}/{kierunekId}")
+    public List<Przedmioty> getPrzedmioty(
+            @PathVariable int semestr,
+            @PathVariable Long kierunekId) {
+
+        return przedmiotyService.findBySemestrAndKierunek(semestr, kierunekId);
     }
 }

@@ -60,4 +60,8 @@ public class PrzedmiotyService {
     public void delete(Long id) {
         repository.deleteById(id);
     }
+
+    public List<Przedmioty> findBySemestrAndKierunek(int semestr, Long kierunekId) {
+        return repository.findBySemestrAndKierunek(semestr, kierunekId);
+    }
 }

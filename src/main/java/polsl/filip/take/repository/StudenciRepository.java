@@ -7,6 +7,9 @@ import polsl.filip.take.model.Studenci;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 // JpaRepository<TypEncji, TypKluczaGłównego>
 public interface StudenciRepository extends JpaRepository<Studenci, Long> {
 
@@ -19,5 +22,17 @@ public interface StudenciRepository extends JpaRepository<Studenci, Long> {
     Optional<Studenci> findByEmail(String email);
     
     List<Studenci> findByKierunek_Id(Long kierunekId);
+    
+    List<Studenci> findByStatus(String status);
+
+    @Query("""
+        SELECT s FROM Studenci s
+        JOIN s.kierunek k
+        JOIN k.przedmioty p
+        JOIN p.przedmiotyProwadzacy pp
+        JOIN pp.oceny o
+        WHERE pp.id = :ppId AND o.ocena <= 2.0
+    """)
+    List<Studenci> findFailingByPrzedmiotProwadzacy(@Param("ppId") Long ppId);
 
 }

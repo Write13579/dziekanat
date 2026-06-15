@@ -103,4 +103,8 @@ public class StudenciService {
                 )
                 .toList();
     }
+    
+    public List<Studenci> getWarunkowi() {
+        return studenciRepository.findByStatus("warunek");
+    }
 }
