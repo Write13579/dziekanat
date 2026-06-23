@@ -117,4 +117,9 @@ public class StudenciController {
 
         return przedmiotyService.findBySemestrAndKierunek(semestr, kierunekId);
     }
+    
+    @GetMapping("/{id}/srednia-wazona")
+    public double getSredniaWazona(@PathVariable Long id) {
+        return ocenyService.getSredniaWazona(id);
+    }
 }

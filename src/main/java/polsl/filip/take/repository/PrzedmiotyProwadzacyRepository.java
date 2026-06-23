@@ -12,7 +12,8 @@ public interface PrzedmiotyProwadzacyRepository extends JpaRepository<Przedmioty
 	
 	@Query("""
 		    SELECT pp FROM PrzedmiotyProwadzacy pp
-		    WHERE pp.rokAkademicki = :rok
+		    WHERE pp.prowadzacy.id = :prowadzacyId
+		      AND pp.rokAkademicki = :rok
 		""")
-		List<PrzedmiotyProwadzacy> findByRok(@Param("rok") String rok);
+		List<PrzedmiotyProwadzacy> findByProwadzacyAndRok(Long prowadzacyId, String rok);
 }

@@ -58,4 +58,10 @@ public class OcenyController {
         ocenyService.delete(id);
         return ResponseEntity.noContent().build();
     }
+    
+ // GET: studenci/oceny niezaliczone dla danego przypisania przedmiot-prowadzacy
+    @GetMapping("/niezaliczone/{ppId}")
+    public List<Oceny> getFailingByPrzedmiotProwadzacy(@PathVariable Long ppId) {
+        return ocenyService.getFailingByPrzedmiotyProwadzacy(ppId);
+    }
 }

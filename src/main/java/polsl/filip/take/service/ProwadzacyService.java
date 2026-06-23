@@ -57,4 +57,8 @@ public class ProwadzacyService {
     public void delete(Long id) {
         repository.deleteById(id);
     }
+    
+    public List<Prowadzacy> getByKatedraAndTytul(String katedra, String tytul) {
+        return repository.findByKatedraAndTytul(katedra, tytul);
+    }
 }

@@ -34,5 +34,6 @@ public interface StudenciRepository extends JpaRepository<Studenci, Long> {
         WHERE pp.id = :ppId AND o.ocena <= 2.0
     """)
     List<Studenci> findFailingByPrzedmiotProwadzacy(@Param("ppId") Long ppId);
+    List<Studenci> findByStatusIgnoreCase(String status);
 
 }

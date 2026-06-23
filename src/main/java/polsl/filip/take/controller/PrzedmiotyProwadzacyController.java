@@ -56,4 +56,11 @@ public class PrzedmiotyProwadzacyController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+    
+    @GetMapping("/prowadzacy/{prowadzacyId}/rok/{rok}")
+    public List<PrzedmiotyProwadzacy> getByProwadzacyAndRok(
+            @PathVariable Long prowadzacyId,
+            @PathVariable String rok) {
+        return service.getByProwadzacyAndRok(prowadzacyId, rok);
+    }
 }

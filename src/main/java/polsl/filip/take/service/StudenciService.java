@@ -64,6 +64,11 @@ public class StudenciService {
                     + student.getEmail()
                     + " już istnieje!");
         }
+        
+        if (!isValidPesel(student.getPesel())) {
+            throw new RuntimeException("Niepoprawny format PESEL");
+        }
+        
         return studenciRepository.save(student);
     }
     
@@ -105,6 +110,12 @@ public class StudenciService {
     }
     
     public List<Studenci> getWarunkowi() {
-        return studenciRepository.findByStatus("warunek");
+        return studenciRepository.findByStatusIgnoreCase("warunek");
+    }
+    
+    private boolean isValidPesel(String pesel) {
+        if (pesel == null || !pesel.matches("\\d{11}")) 
+        	return false;
+        return true;
     }
 }

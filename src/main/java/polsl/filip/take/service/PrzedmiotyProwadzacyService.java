@@ -51,4 +51,8 @@ public class PrzedmiotyProwadzacyService {
     public void delete(Long id) {
         repository.deleteById(id);
     }
+    
+    public List<PrzedmiotyProwadzacy> getByProwadzacyAndRok(Long prowadzacyId, String rok) {
+        return repository.findByProwadzacyAndRok(prowadzacyId, rok);
+    }
 }

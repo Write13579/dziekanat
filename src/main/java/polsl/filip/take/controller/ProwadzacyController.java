@@ -56,4 +56,11 @@ public class ProwadzacyController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+    
+    @GetMapping("/filtr")
+    public List<Prowadzacy> getByKatedraAndTytul(
+            @RequestParam String katedra,
+            @RequestParam String tytul) {
+        return service.getByKatedraAndTytul(katedra, tytul);
+    }
 }
