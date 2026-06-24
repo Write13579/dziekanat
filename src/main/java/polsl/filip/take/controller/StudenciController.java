@@ -12,9 +12,6 @@ import polsl.filip.take.service.OcenyService;
 import polsl.filip.take.service.PrzedmiotyService;
 import polsl.filip.take.service.StudenciService;
 
-import org.springframework.hateoas.EntityModel;
-import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
-
 @RestController
 @RequestMapping("/api/studenci")
 public class StudenciController {
@@ -46,19 +43,9 @@ public class StudenciController {
     // READ - student po ID
     // =========================
     @GetMapping("/{id}")
-    public ResponseEntity<EntityModel<Studenci>> getStudentById(@PathVariable Long id) {
+    public ResponseEntity<Studenci> getStudentById(@PathVariable Long id) {
         return studenciService.getStudentById(id)
-                .map(s -> {
-                    EntityModel<Studenci> model = EntityModel.of(s);
-                    model.add(linkTo(methodOn(StudenciController.class).getStudentById(id)).withSelfRel());
-                    model.add(linkTo(methodOn(StudenciController.class).getAllStudenci()).withRel("all-students"));
-                    if (s.getKierunek() != null) {
-                        model.add(linkTo(methodOn(KierunekController.class)
-                                .getKierunekById(s.getKierunek().getId())).withRel("kierunek"));
-                    }
-                    model.add(linkTo(methodOn(StudenciController.class).getSrednia(id)).withRel("srednia"));
-                    return ResponseEntity.ok(model);
-                })
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
