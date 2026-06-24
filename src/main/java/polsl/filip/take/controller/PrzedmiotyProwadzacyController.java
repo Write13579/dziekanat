@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.*;
 import polsl.filip.take.model.PrzedmiotyProwadzacy;
 import polsl.filip.take.service.PrzedmiotyProwadzacyService;
 
+import org.springframework.hateoas.EntityModel;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
+
 @RestController
 @RequestMapping("/api/przedmioty-prowadzacy")
 public class PrzedmiotyProwadzacyController {
@@ -26,9 +29,27 @@ public class PrzedmiotyProwadzacyController {
 
     // READ BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<PrzedmiotyProwadzacy> getById(@PathVariable Long id) {
+    public ResponseEntity<EntityModel<PrzedmiotyProwadzacy>> getById(@PathVariable Long id) {
         return service.getById(id)
-                .map(ResponseEntity::ok)
+                .map(pp -> {
+                    EntityModel<PrzedmiotyProwadzacy> model = EntityModel.of(pp);
+                    model.add(linkTo(methodOn(PrzedmiotyProwadzacyController.class).getById(id)).withSelfRel());
+                    model.add(linkTo(methodOn(PrzedmiotyProwadzacyController.class).getAll()).withRel("all-przypisania"));
+
+                    if (pp.getPrzedmioty() != null) {
+                        model.add(linkTo(methodOn(PrzedmiotyController.class)
+                                .getById(pp.getPrzedmioty().getId())).withRel("przedmiot"));
+                    }
+                    if (pp.getProwadzacy() != null) {
+                        model.add(linkTo(methodOn(ProwadzacyController.class)
+                                .getById(pp.getProwadzacy().getId())).withRel("prowadzacy"));
+                        model.add(linkTo(methodOn(PrzedmiotyProwadzacyController.class)
+                                .getByProwadzacyAndRok(pp.getProwadzacy().getId(), pp.getRokAkademicki()))
+                                .withRel("inne-przedmioty-prowadzacego-w-roku"));
+                    }
+
+                    return ResponseEntity.ok(model);
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 

@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.*;
 import polsl.filip.take.model.Prowadzacy;
 import polsl.filip.take.service.ProwadzacyService;
 
+import org.springframework.hateoas.EntityModel;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
+
 @RestController
 @RequestMapping("/api/prowadzacy")
 public class ProwadzacyController {
@@ -26,9 +29,16 @@ public class ProwadzacyController {
 
     // READ BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<Prowadzacy> getById(@PathVariable Long id) {
+    public ResponseEntity<EntityModel<Prowadzacy>> getById(@PathVariable Long id) {
         return service.getById(id)
-                .map(ResponseEntity::ok)
+                .map(p -> {
+                    EntityModel<Prowadzacy> model = EntityModel.of(p);
+                    model.add(linkTo(methodOn(ProwadzacyController.class).getById(id)).withSelfRel());
+                    model.add(linkTo(methodOn(ProwadzacyController.class).getAll()).withRel("all-prowadzacy"));
+                    model.add(linkTo(methodOn(PrzedmiotyProwadzacyController.class)
+                            .getByProwadzacyAndRok(id, "2025-2026")).withRel("przedmioty-w-roku"));
+                    return ResponseEntity.ok(model);
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 

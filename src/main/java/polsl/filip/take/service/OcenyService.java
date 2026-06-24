@@ -70,7 +70,14 @@ public class OcenyService {
         ocena.setRodzaj(updated.getRodzaj());
         ocena.setUwagi(updated.getUwagi());
 
-        return ocenyRepository.save(ocena);
+        Oceny saved = ocenyRepository.save(ocena);
+
+        checkWarunek(
+            saved.getStudenci().getId(),
+            saved.getPrzedmiotyProwadzacy().getId()
+        );
+        
+        return saved;
     }
 
     public void delete(Long id) {
