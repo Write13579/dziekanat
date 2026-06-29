@@ -2,11 +2,16 @@ package polsl.filip.take.controller;
 
 import java.util.List;
 
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import polsl.filip.take.exception.ResourceNotFoundException;
 import polsl.filip.take.model.Prowadzacy;
 import polsl.filip.take.service.ProwadzacyService;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 
 @RestController
 @RequestMapping("/api/prowadzacy")
@@ -20,16 +25,53 @@ public class ProwadzacyController {
 
     // READ ALL
     @GetMapping
-    public List<Prowadzacy> getAll() {
-        return service.getAll();
+    public CollectionModel<EntityModel<Prowadzacy>> getAll() {
+
+        List<EntityModel<Prowadzacy>> list = service.getAll()
+                .stream()
+                .map(p -> EntityModel.of(p,
+                        linkTo(methodOn(ProwadzacyController.class)
+                                .getById(p.getId())).withSelfRel()
+                ))
+                .toList();
+
+        return CollectionModel.of(
+                list,
+                linkTo(methodOn(ProwadzacyController.class)
+                        .getAll()).withSelfRel()
+        );
     }
 
     // READ BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<Prowadzacy> getById(@PathVariable Long id) {
+    public ResponseEntity<EntityModel<Prowadzacy>> getById(@PathVariable Long id) {
+
         return service.getById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .map(p -> {
+
+                    EntityModel<Prowadzacy> model = EntityModel.of(p);
+
+                    model.add(linkTo(methodOn(ProwadzacyController.class)
+                            .getById(id)).withSelfRel());
+
+                    model.add(linkTo(methodOn(ProwadzacyController.class)
+                            .getAll()).withRel("all"));
+
+                    model.add(linkTo(methodOn(ProwadzacyController.class)
+                            .delete(id)).withRel("delete"));
+
+                    model.add(linkTo(methodOn(ProwadzacyController.class)
+                            .update(id, null)).withRel("update"));
+
+                    model.add(linkTo(methodOn(ProwadzacyController.class)
+                            .getByKatedraAndTytul("", ""))
+                            .withRel("filter"));
+
+                    return ResponseEntity.ok(model);
+                })
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Nie znaleziono prowadazacego o ID: " + id)
+                );
     }
 
     // CREATE
@@ -43,10 +85,11 @@ public class ProwadzacyController {
     public ResponseEntity<Prowadzacy> update(
             @PathVariable Long id,
             @RequestBody Prowadzacy p) {
+
         try {
             return ResponseEntity.ok(service.update(id, p));
         } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
+            throw new ResourceNotFoundException(e.getMessage());
         }
     }
 
@@ -56,7 +99,8 @@ public class ProwadzacyController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
-    
+
+    // FILTER
     @GetMapping("/filtr")
     public List<Prowadzacy> getByKatedraAndTytul(
             @RequestParam String katedra,
