@@ -8,6 +8,8 @@ import org.springframework.stereotype.Repository;
 
 import polsl.filip.take.model.Oceny;
 
+import org.springframework.data.repository.query.Param;
+
 @Repository
 public interface OcenyRepository extends JpaRepository<Oceny, Long> {
 
@@ -17,6 +19,16 @@ public interface OcenyRepository extends JpaRepository<Oceny, Long> {
     long countByStudenciIdAndPrzedmiotyProwadzacyIdAndOcenaLessThanEqual(
             Long studentId, Long ppId, double ocena);
 
+    @Query("""
+        SELECT COUNT(o) FROM Oceny o
+        WHERE o.studenci.id = :studentId
+        AND o.przedmiotyProwadzacy.id = :ppId
+          AND o.ocena <= 2.0
+    """)
+        long countFailingGradesByStudentAndPrzedmiotProwadzacy(
+            @Param("studentId") Long studentId,
+          @Param("ppId") Long ppId);
+
     // Studenci, którzy nie zaliczyli danego przedmiotu u danego prowadzącego
     @Query("""
         SELECT DISTINCT o
@@ -24,5 +36,7 @@ public interface OcenyRepository extends JpaRepository<Oceny, Long> {
         WHERE o.przedmiotyProwadzacy.id = :ppId
           AND o.ocena <= 2.0
     """)
-    List<Oceny> findFailingOcenyByPrzedmiotyProwadzacyId(Long ppId);
+    List<Oceny> findFailingOcenyByPrzedmiotyProwadzacyId(@Param("ppId") Long ppId);
+
+    List<Oceny> findByPrzedmiotyProwadzacy_Id(Long ppId);
 }

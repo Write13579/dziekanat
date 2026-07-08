@@ -10,7 +10,11 @@ import org.springframework.web.bind.annotation.*;
 
 import polsl.filip.take.exception.ResourceNotFoundException;
 import polsl.filip.take.model.Kierunek;
+import polsl.filip.take.model.Przedmioty;
+import polsl.filip.take.model.Studenci;
 import polsl.filip.take.service.KierunekService;
+import polsl.filip.take.service.PrzedmiotyService;
+import polsl.filip.take.service.StudenciService;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 
@@ -19,10 +23,17 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 public class KierunekController {
 
     private final KierunekService kierunekService;
+    private final StudenciService studenciService;
+    private final PrzedmiotyService przedmiotyService;
 
     @Autowired
-    public KierunekController(KierunekService kierunekService) {
+    public KierunekController(
+            KierunekService kierunekService,
+            StudenciService studenciService,
+            PrzedmiotyService przedmiotyService) {
         this.kierunekService = kierunekService;
+        this.studenciService = studenciService;
+        this.przedmiotyService = przedmiotyService;
     }
 
     // GET ALL
@@ -67,7 +78,36 @@ public class KierunekController {
         model.add(linkTo(methodOn(KierunekController.class)
                 .updateKierunek(id, null)).withRel("update"));
 
+        model.add(linkTo(methodOn(KierunekController.class)
+                .getStudenciByKierunek(id)).withRel("studenci"));
+
+        model.add(linkTo(methodOn(KierunekController.class)
+                .getPrzedmiotyByKierunek(id)).withRel("przedmioty"));
+
         return ResponseEntity.ok(model);
+    }
+
+    // SUB-RESOURCES
+    @GetMapping("/{id}/studenci")
+    public CollectionModel<EntityModel<Studenci>> getStudenciByKierunek(@PathVariable Long id) {
+        List<EntityModel<Studenci>> list = studenciService.getStudenciByKierunekId(id)
+                .stream()
+                .map(s -> EntityModel.of(s,
+                        linkTo(methodOn(StudenciController.class).getStudentById(s.getId())).withSelfRel()
+                ))
+                .toList();
+        return CollectionModel.of(list, linkTo(methodOn(KierunekController.class).getStudenciByKierunek(id)).withSelfRel());
+    }
+
+    @GetMapping("/{id}/przedmioty")
+    public CollectionModel<EntityModel<Przedmioty>> getPrzedmiotyByKierunek(@PathVariable Long id) {
+        List<EntityModel<Przedmioty>> list = przedmiotyService.getPrzedmiotyByKierunekId(id)
+                .stream()
+                .map(p -> EntityModel.of(p,
+                        linkTo(methodOn(PrzedmiotyController.class).getById(p.getId())).withSelfRel()
+                ))
+                .toList();
+        return CollectionModel.of(list, linkTo(methodOn(KierunekController.class).getPrzedmiotyByKierunek(id)).withSelfRel());
     }
 
     // CREATE

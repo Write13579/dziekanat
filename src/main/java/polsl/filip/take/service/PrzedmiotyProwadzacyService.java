@@ -55,4 +55,12 @@ public class PrzedmiotyProwadzacyService {
     public List<PrzedmiotyProwadzacy> getByProwadzacyAndRok(Long prowadzacyId, String rok) {
         return repository.findByProwadzacyAndRok(prowadzacyId, rok);
     }
+
+    public List<PrzedmiotyProwadzacy> getByProwadzacyId(Long prowadzacyId) {
+        return repository.findByProwadzacy_Id(prowadzacyId);
+    }
+
+    public List<PrzedmiotyProwadzacy> getByPrzedmiotId(Long przedmiotId) {
+        return repository.findByPrzedmioty_Id(przedmiotId);
+    }
 }

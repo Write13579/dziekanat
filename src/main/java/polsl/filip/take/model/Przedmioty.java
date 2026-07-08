@@ -1,5 +1,6 @@
 package polsl.filip.take.model;
 
+import java.time.LocalDateTime;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -42,4 +43,7 @@ public class Przedmioty extends BaseEntity{
 	@OneToMany(mappedBy = "przedmioty")
 	@JsonIgnore
 	private Set<PrzedmiotyProwadzacy> przedmiotyProwadzacy;
+
+	@Column(name = "deleted_at")
+	private LocalDateTime deletedAt;
 }

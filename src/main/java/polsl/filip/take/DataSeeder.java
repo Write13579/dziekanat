@@ -95,9 +95,9 @@ public class DataSeeder {
             // Student z 3x 2.0 z jednego przedmiotu (ppI1) -> powinien dostać "warunek"
             Oceny o1 = ocena(2.0, LocalDate.of(2026, 1, 10), 1, "kolokwium", "ndst-1", sInf1, ppI1);
             Oceny o2 = ocena(2.0, LocalDate.of(2026, 1, 20), 2, "kolokwium", "ndst-2", sInf1, ppI1);
+            Oceny o3 = ocena(2.0, LocalDate.of(2026, 1, 30), 3, "egzamin", "ndst-3", sInf1, ppI1);
 
-
-            ocenyRepository.saveAll(List.of(o1, o2));
+            ocenyRepository.saveAll(List.of(o1, o2, o3));
         };
     }
 

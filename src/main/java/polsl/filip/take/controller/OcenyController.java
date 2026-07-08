@@ -64,9 +64,8 @@ public class OcenyController {
             model.add(linkTo(methodOn(OcenyController.class)
                     .delete(id)).withRel("delete"));
 
-            model.add(linkTo(OcenyController.class)
-                    .slash(id)
-                    .withRel("update"));
+                model.add(linkTo(methodOn(OcenyController.class)
+                    .update(id, null)).withRel("update"));
 
             return ResponseEntity.ok(model);
 

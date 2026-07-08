@@ -1,5 +1,6 @@
 package polsl.filip.take.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,12 +22,13 @@ public class KierunekService {
 
     // Pobierz wszystkie kierunki
     public List<Kierunek> getAllKierunki() {
-        return kierunekRepository.findAll();
+        return kierunekRepository.findByDeletedAtIsNull();
     }
 
     // Pobierz kierunek po ID
     public Optional<Kierunek> getKierunekById(Long id) {
-        return kierunekRepository.findById(id);
+        return kierunekRepository.findById(id)
+                .filter(kierunek -> kierunek.getDeletedAt() == null);
     }
 
     // Dodaj nowy kierunek
@@ -38,6 +40,7 @@ public class KierunekService {
     public Kierunek updateKierunek(Long id, Kierunek kierunekDetails) {
 
         Kierunek kierunek = kierunekRepository.findById(id)
+                .filter(existing -> existing.getDeletedAt() == null)
                 .orElseThrow(() -> new RuntimeException("Kierunek nie istnieje"));
 
         kierunek.setNazwa(kierunekDetails.getNazwa());
@@ -51,6 +54,10 @@ public class KierunekService {
 
     // Usuń kierunek
     public void deleteKierunek(Long id) {
-        kierunekRepository.deleteById(id);
+        Kierunek k = kierunekRepository.findById(id)
+                .filter(existing -> existing.getDeletedAt() == null)
+                .orElseThrow(() -> new RuntimeException("Kierunek nie istnieje"));
+        k.setDeletedAt(LocalDateTime.now());
+        kierunekRepository.save(k);
     }
 }

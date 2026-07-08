@@ -1,5 +1,6 @@
 package polsl.filip.take.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,11 +19,12 @@ public class ProwadzacyService {
     }
 
     public List<Prowadzacy> getAll() {
-        return repository.findAll();
+        return repository.findByDeletedAtIsNull();
     }
 
     public Optional<Prowadzacy> getById(Long id) {
-        return repository.findById(id);
+        return repository.findById(id)
+                .filter(prowadzacy -> prowadzacy.getDeletedAt() == null);
     }
 
     public Prowadzacy create(Prowadzacy p) {
@@ -31,6 +33,7 @@ public class ProwadzacyService {
 
     public Prowadzacy update(Long id, Prowadzacy details) {
         Prowadzacy p = repository.findById(id)
+                .filter(existing -> existing.getDeletedAt() == null)
                 .orElseThrow(() -> new RuntimeException("Nie znaleziono prowadzącego"));
 
         if (details.getTelefon() != null)
@@ -55,7 +58,11 @@ public class ProwadzacyService {
     }
 
     public void delete(Long id) {
-        repository.deleteById(id);
+        Prowadzacy p = repository.findById(id)
+                .filter(existing -> existing.getDeletedAt() == null)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono prowadzącego"));
+        p.setDeletedAt(LocalDateTime.now());
+        repository.save(p);
     }
     
     public List<Prowadzacy> getByKatedraAndTytul(String katedra, String tytul) {

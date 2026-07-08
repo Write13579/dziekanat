@@ -16,13 +16,15 @@ public interface ProwadzacyRepository extends JpaRepository<Prowadzacy, Long> {
   
   Optional<Prowadzacy> findByEmail(String email);
 
+  List<Prowadzacy> findByDeletedAtIsNull();
+
   @Query("""
 		    SELECT p FROM Prowadzacy p
 		    WHERE p.katedra = :katedra
 		    AND p.tytulNaukowy = :tytul
+		    AND p.deletedAt IS NULL
 		""")
 		List<Prowadzacy> findByKatedraAndTytul(
 		        @Param("katedra") String katedra,
 		        @Param("tytul") String tytul);
-  
 }

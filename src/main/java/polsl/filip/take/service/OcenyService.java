@@ -19,7 +19,9 @@ public class OcenyService {
     private final StudenciRepository studenciRepository;
 
     @Autowired
-    public OcenyService(OcenyRepository ocenyRepository, StudenciRepository studenciRepository) {
+    public OcenyService(
+            OcenyRepository ocenyRepository, 
+            StudenciRepository studenciRepository) {
         this.ocenyRepository = ocenyRepository;
         this.studenciRepository = studenciRepository;
     }
@@ -34,8 +36,7 @@ public class OcenyService {
     }
 
     private void checkWarunek(Long studentId, Long ppId) {
-        long ndst = ocenyRepository
-                .countByStudenciIdAndPrzedmiotyProwadzacyIdAndOcenaLessThanEqual(studentId, ppId, 2.0);
+        long ndst = ocenyRepository.countFailingGradesByStudentAndPrzedmiotProwadzacy(studentId, ppId);
 
         if (ndst >= 3) {
             Studenci s = studenciRepository.findById(studentId)
@@ -46,6 +47,9 @@ public class OcenyService {
     }
 
     public Oceny create(Oceny ocena) {
+        if (ocena.getDataWystawienia() == null) {
+            ocena.setDataWystawienia(LocalDate.now());
+        }
         Oceny saved = ocenyRepository.save(ocena);
 
         checkWarunek(
@@ -110,5 +114,13 @@ public class OcenyService {
 
     public List<Oceny> getFailingByPrzedmiotyProwadzacy(Long ppId) {
         return ocenyRepository.findFailingOcenyByPrzedmiotyProwadzacyId(ppId);
+    }
+
+    public List<Oceny> getOcenyByStudentId(Long studentId) {
+        return ocenyRepository.findByStudenciId(studentId);
+    }
+
+    public List<Oceny> getOcenyByPrzedmiotyProwadzacyId(Long ppId) {
+        return ocenyRepository.findByPrzedmiotyProwadzacy_Id(ppId);
     }
 }

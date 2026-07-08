@@ -1,5 +1,6 @@
 package polsl.filip.take.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,11 +19,12 @@ public class PrzedmiotyService {
     }
 
     public List<Przedmioty> getAll() {
-        return repository.findAll();
+        return repository.findByDeletedAtIsNull();
     }
 
     public Optional<Przedmioty> getById(Long id) {
-        return repository.findById(id);
+        return repository.findById(id)
+                .filter(przedmiot -> przedmiot.getDeletedAt() == null);
     }
 
     public Przedmioty create(Przedmioty p) {
@@ -31,6 +33,7 @@ public class PrzedmiotyService {
 
     public Przedmioty update(Long id, Przedmioty details) {
         Przedmioty p = repository.findById(id)
+                .filter(existing -> existing.getDeletedAt() == null)
                 .orElseThrow(() -> new RuntimeException("Nie znaleziono przedmiotu"));
 
         if (details.getKodPrzedmiotu() != null)
@@ -58,7 +61,15 @@ public class PrzedmiotyService {
     }
 
     public void delete(Long id) {
-        repository.deleteById(id);
+        Przedmioty p = repository.findById(id)
+                .filter(existing -> existing.getDeletedAt() == null)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono przedmiotu"));
+        p.setDeletedAt(LocalDateTime.now());
+        repository.save(p);
+    }
+
+    public List<Przedmioty> getPrzedmiotyByKierunekId(Long kierunekId) {
+        return repository.findByKierunek_IdAndDeletedAtIsNull(kierunekId);
     }
 
     public List<Przedmioty> findBySemestrAndKierunek(int semestr, Long kierunekId) {

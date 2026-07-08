@@ -26,14 +26,22 @@ public interface StudenciRepository extends JpaRepository<Studenci, Long> {
     List<Studenci> findByStatus(String status);
 
     @Query("""
-        SELECT s FROM Studenci s
+        SELECT DISTINCT s FROM Studenci s
+        JOIN s.oceny o
+        WHERE o.przedmiotyProwadzacy.id = :ppId AND o.ocena <= 2.0
+    """)
+    List<Studenci> findFailingByPrzedmiotProwadzacy(@Param("ppId") Long ppId);
+
+    @Query("""
+        SELECT DISTINCT s FROM Studenci s
         JOIN s.kierunek k
         JOIN k.przedmioty p
         JOIN p.przedmiotyProwadzacy pp
-        JOIN pp.oceny o
-        WHERE pp.id = :ppId AND o.ocena <= 2.0
+        WHERE pp.prowadzacy.id = :prowadzacyId
+          AND p.deletedAt IS NULL
     """)
-    List<Studenci> findFailingByPrzedmiotProwadzacy(@Param("ppId") Long ppId);
+    List<Studenci> findStudentsByProwadzacy(@Param("prowadzacyId") Long prowadzacyId);
+
     List<Studenci> findByStatusIgnoreCase(String status);
 
 }

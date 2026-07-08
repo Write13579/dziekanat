@@ -77,17 +77,15 @@ public class StudenciService {
         Studenci student = studenciRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Nie znaleziono studenta o ID: " + id));
         
-//        student.setNrAlbumu(studentDetails.getNrAlbumu());
-//        student.setImie(studentDetails.getImie());
-//        student.setNazwisko(studentDetails.getNazwisko());
-//        student.setPesel(studentDetails.getPesel());
-//        student.setEmail(studentDetails.getEmail());
-        student.setTelefon(studentDetails.getTelefon());
-//        student.setDataUrodzenia(studentDetails.getDataUrodzenia());
-        student.setAdres(studentDetails.getAdres());
-//        student.setRokStudiow(studentDetails.getRokStudiow());
-//        student.setStatus(studentDetails.getStatus());
-//        student.setDataImmatrykulacji(studentDetails.getDataImmatrykulacji());
+        if (studentDetails.getImie() != null) student.setImie(studentDetails.getImie());
+        if (studentDetails.getNazwisko() != null) student.setNazwisko(studentDetails.getNazwisko());
+        if (studentDetails.getTelefon() != null) student.setTelefon(studentDetails.getTelefon());
+        if (studentDetails.getAdres() != null) student.setAdres(studentDetails.getAdres());
+        if (studentDetails.getRokStudiow() > 0) student.setRokStudiow(studentDetails.getRokStudiow());
+        if (studentDetails.getStatus() != null) student.setStatus(studentDetails.getStatus());
+        if (studentDetails.getDataUrodzenia() != null) student.setDataUrodzenia(studentDetails.getDataUrodzenia());
+        if (studentDetails.getDataImmatrykulacji() != null) student.setDataImmatrykulacji(studentDetails.getDataImmatrykulacji());
+        if (studentDetails.getKierunek() != null) student.setKierunek(studentDetails.getKierunek());
         
         return studenciRepository.save(student);
     }
@@ -99,14 +97,15 @@ public class StudenciService {
     
     // Prowadzący widzi studentów swojej grupy
     public List<Studenci> getStudentsByProwadzacy(Long prowadzacyId) {
+        return studenciRepository.findStudentsByProwadzacy(prowadzacyId);
+    }
 
-        return studenciRepository.findAll()
-                .stream()
-                .filter(s ->
-                        s.getKierunek() != null &&
-                        s.getKierunek().getId().equals(prowadzacyId)
-                )
-                .toList();
+    public List<Studenci> getFailingByPrzedmiotProwadzacy(Long ppId) {
+        return studenciRepository.findFailingByPrzedmiotProwadzacy(ppId);
+    }
+
+    public List<Studenci> getStudenciByKierunekId(Long kierunekId) {
+        return studenciRepository.findByKierunek_Id(kierunekId);
     }
     
     public List<Studenci> getWarunkowi() {
