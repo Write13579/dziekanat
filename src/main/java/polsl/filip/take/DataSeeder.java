@@ -42,7 +42,7 @@ public class DataSeeder {
                 return;
             }
 
-            // ===== Kierunki =====
+            // Kierunki 
             Kierunek inf = kierunek("Informatyka",
                     "Wydział Automatyki, Elektroniki i Informatyki", "I", "Stacjonarny", 7);
 
@@ -52,14 +52,14 @@ public class DataSeeder {
 
             kierunekRepository.saveAll(List.of(inf, mat));
 
-            // ===== Prowadzący (ta sama katedra, różne tytuły) =====
+            // Prowadzacy (ta sama katedra, rozne tytuły)
             Prowadzacy p1 = prowadzacy("Anna", "Nowak", "dr",
                     "anna.nowak@polsl.pl", "500100200", "Katedra Informatyki");
             Prowadzacy p2 = prowadzacy("Piotr", "Kowalski", "dr hab.",
                     "piotr.kowalski@polsl.pl", "500300400", "Katedra Informatyki");
             prowadzacyRepository.saveAll(List.of(p1, p2));
 
-            // ===== Przedmioty (po 2 na kierunek) =====
+            // Przedmioty (po 2 na kierunek)
             Przedmioty i1 = przedmiot("INF101", "Programowanie 1", 6, "Wykład", 30, 1, inf);
             Przedmioty i2 = przedmiot("INF505", "Systemy Rozproszone", 5, "Laboratorium", 30, 5, inf);
 
@@ -69,7 +69,7 @@ public class DataSeeder {
 
             przedmiotyRepository.saveAll(List.of(i1, i2, m1, m2));
 
-            // ===== Studenci (3 na kierunek = 9) =====
+            // Studenci (3 na kierunek)
             Studenci sInf1 = student("s10001", "Jan", "Kowalczyk", "90010112345", "jan.kowalczyk@student.polsl.pl", inf);
             Studenci sInf2 = student("s10002", "Ola", "Maj", "90010212346", "ola.maj@student.polsl.pl", inf);
             Studenci sInf3 = student("s10003", "Marek", "Lis", "90010312347", "marek.lis@student.polsl.pl", inf);
@@ -83,7 +83,7 @@ public class DataSeeder {
                     sMat1, sMat2, sMat3
             ));
 
-            // ===== Przypisania przedmiot-prowadzący =====
+            // Przypisania przedmiot-prowadzący
             PrzedmiotyProwadzacy ppI1 = pp("2025-2026", "zimowy", i1, p1);
             PrzedmiotyProwadzacy ppI2 = pp("2025-2026", "letni",  i2, p2);
             PrzedmiotyProwadzacy ppM1 = pp("2025-2026", "zimowy", m1, p2);
@@ -92,20 +92,18 @@ public class DataSeeder {
             ppRepository.saveAll(List.of(ppI1, ppI2, ppM1, ppM2));
 
             // ===== Oceny =====
-            // Warunek: seedujemy tylko 2x ndst, aby 3. ocenę dodać przez Swagger i sprawdzić automatyczną zmianę statusu.
+            //warunek id 1
             Oceny o1 = ocena(2.0, LocalDate.now().minusDays(20), 1, "kolokwium", "ndst-1", sInf1, ppI1);
             Oceny o2 = ocena(2.0, LocalDate.now().minusDays(16), 2, "kolokwium", "ndst-2", sInf1, ppI1);
 
-            // Niezaliczone u danego prowadzącego z danego przypisania (ppI1): drugi student też ma ndst.
+            // Niezaliczone u danego prowadzącego z danego przedmiotu
             Oceny o3 = ocena(2.0, LocalDate.now().minusDays(5), 1, "kolokwium", "ndst", sInf3, ppI1);
 
-            // Srednia i srednia wazona (dla sInf2):
-            // INF101 (ECTS 6) = 3.0 oraz INF505 (ECTS 5) = 5.0
-            // zwykla: 4.0, wazona: (3*6 + 5*5)/(6+5) = 3.91
+            // Srednia i srednia wazona dla id 2
             Oceny o4 = ocena(3.0, LocalDate.now().minusDays(10), 1, "kolokwium", "zaliczone", sInf2, ppI1);
             Oceny o5 = ocena(5.0, LocalDate.now().minusDays(3), 1, "projekt", "bardzo dobrze", sInf2, ppI2);
 
-            // Blokada edycji po 14 dniach (stara ocena) i pozytywny przypadek edycji (swieza ocena).
+            // Blokada edycji po 14 dniach
             Oceny o6 = ocena(4.0, LocalDate.now().minusDays(25), 1, "egzamin", "stara-ocena", sMat1, ppM1);
             Oceny o7 = ocena(4.5, LocalDate.now().minusDays(4), 1, "cwiczenia", "swieza-ocena", sMat2, ppM2);
 
