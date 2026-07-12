@@ -92,12 +92,24 @@ public class DataSeeder {
             ppRepository.saveAll(List.of(ppI1, ppI2, ppM1, ppM2));
 
             // ===== Oceny =====
-            // Student z 3x 2.0 z jednego przedmiotu (ppI1) -> powinien dostać "warunek"
-            Oceny o1 = ocena(2.0, LocalDate.of(2026, 1, 10), 1, "kolokwium", "ndst-1", sInf1, ppI1);
-            Oceny o2 = ocena(2.0, LocalDate.of(2026, 1, 20), 2, "kolokwium", "ndst-2", sInf1, ppI1);
-            Oceny o3 = ocena(2.0, LocalDate.of(2026, 1, 30), 3, "egzamin", "ndst-3", sInf1, ppI1);
+            // Warunek: seedujemy tylko 2x ndst, aby 3. ocenę dodać przez Swagger i sprawdzić automatyczną zmianę statusu.
+            Oceny o1 = ocena(2.0, LocalDate.now().minusDays(20), 1, "kolokwium", "ndst-1", sInf1, ppI1);
+            Oceny o2 = ocena(2.0, LocalDate.now().minusDays(16), 2, "kolokwium", "ndst-2", sInf1, ppI1);
 
-            ocenyRepository.saveAll(List.of(o1, o2, o3));
+            // Niezaliczone u danego prowadzącego z danego przypisania (ppI1): drugi student też ma ndst.
+            Oceny o3 = ocena(2.0, LocalDate.now().minusDays(5), 1, "kolokwium", "ndst", sInf3, ppI1);
+
+            // Srednia i srednia wazona (dla sInf2):
+            // INF101 (ECTS 6) = 3.0 oraz INF505 (ECTS 5) = 5.0
+            // zwykla: 4.0, wazona: (3*6 + 5*5)/(6+5) = 3.91
+            Oceny o4 = ocena(3.0, LocalDate.now().minusDays(10), 1, "kolokwium", "zaliczone", sInf2, ppI1);
+            Oceny o5 = ocena(5.0, LocalDate.now().minusDays(3), 1, "projekt", "bardzo dobrze", sInf2, ppI2);
+
+            // Blokada edycji po 14 dniach (stara ocena) i pozytywny przypadek edycji (swieza ocena).
+            Oceny o6 = ocena(4.0, LocalDate.now().minusDays(25), 1, "egzamin", "stara-ocena", sMat1, ppM1);
+            Oceny o7 = ocena(4.5, LocalDate.now().minusDays(4), 1, "cwiczenia", "swieza-ocena", sMat2, ppM2);
+
+            ocenyRepository.saveAll(List.of(o1, o2, o3, o4, o5, o6, o7));
         };
     }
 
